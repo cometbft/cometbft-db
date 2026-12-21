@@ -114,11 +114,16 @@ func (pdb *PrefixDB) Iterator(start, end []byte) (Iterator, error) {
 	defer pdb.mtx.Unlock()
 
 	var pstart, pend []byte
-	pstart = append(cp(pdb.prefix), start...)
-	if end == nil {
-		pend = cpIncr(pdb.prefix)
+	if len(pdb.prefix) == 0 {
+		pstart = start
+		pend = end
 	} else {
-		pend = append(cp(pdb.prefix), end...)
+		pstart = append(cp(pdb.prefix), start...)
+		if end == nil {
+			pend = cpIncr(pdb.prefix)
+		} else {
+			pend = append(cp(pdb.prefix), end...)
+		}
 	}
 	itr, err := pdb.db.Iterator(pstart, pend)
 	if err != nil {
@@ -137,11 +142,16 @@ func (pdb *PrefixDB) ReverseIterator(start, end []byte) (Iterator, error) {
 	defer pdb.mtx.Unlock()
 
 	var pstart, pend []byte
-	pstart = append(cp(pdb.prefix), start...)
-	if end == nil {
-		pend = cpIncr(pdb.prefix)
+	if len(pdb.prefix) == 0 {
+		pstart = start
+		pend = end
 	} else {
-		pend = append(cp(pdb.prefix), end...)
+		pstart = append(cp(pdb.prefix), start...)
+		if end == nil {
+			pend = cpIncr(pdb.prefix)
+		} else {
+			pend = append(cp(pdb.prefix), end...)
+		}
 	}
 	ritr, err := pdb.db.ReverseIterator(pstart, pend)
 	if err != nil {

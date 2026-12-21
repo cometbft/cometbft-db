@@ -121,3 +121,32 @@ func TestPrefixDBReverseIterator7(t *testing.T) {
 	err = itr.Close()
 	require.NoError(t, err)
 }
+
+func TestPrefixDBEmptyPrefixIterators(t *testing.T) {
+	db := NewMemDB()
+	defer db.Close()
+
+	require.NoError(t, db.Set([]byte("a"), []byte("1")))
+	require.NoError(t, db.Set([]byte("b"), []byte("2")))
+
+	pdb := NewPrefixDB(db, []byte{})
+	defer pdb.Close()
+
+	itr, err := pdb.Iterator(nil, nil)
+	require.NoError(t, err)
+	defer itr.Close()
+	checkItem(t, itr, []byte("a"), []byte("1"))
+	checkNext(t, itr, true)
+	checkItem(t, itr, []byte("b"), []byte("2"))
+	checkNext(t, itr, false)
+	checkInvalid(t, itr)
+
+	ritr, err := pdb.ReverseIterator(nil, nil)
+	require.NoError(t, err)
+	defer ritr.Close()
+	checkItem(t, ritr, []byte("b"), []byte("2"))
+	checkNext(t, ritr, true)
+	checkItem(t, ritr, []byte("a"), []byte("1"))
+	checkNext(t, ritr, false)
+	checkInvalid(t, ritr)
+}
